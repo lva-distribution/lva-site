@@ -28,7 +28,7 @@ CARTE_GOOGLE = "https://www.google.com/maps?cid=4040906332131049495"  # fiche Go
 INDEXNOW = "c5386e2de3968452de42bd86428d33bb"  # clé publique IndexNow (fichier /<clé>.txt)
 HORAIRES = "du lundi au vendredi, de 8 h à 12 h et de 14 h à 17 h"
 HORAIRES_COURT = "lun.–ven. 8 h–12 h, 14 h–17 h"
-ADRESSE = ("Z.A. Les Vieilles Vignes, Le Causse", "46500", "Rignac")
+ADRESSE = ("ZI Les Vieilles Vignes", "46500", "Rignac")  # écriture de la fiche Google et de Bing Places (choix de Yoann, 30/11/2026)
 
 e = html.escape
 
@@ -792,7 +792,7 @@ def contact():
 """
     cp = {"@type": "ContactPage", "@id": DOMAINE + "/contact/#contact", "url": DOMAINE + "/contact/", "mainEntity": {"@id": ORGA_ID}}
     return page("contact/index.html", "Contact et ouverture de compte · LVA Distribution",
-                "Contactez LVA Distribution au 05 65 10 00 20 pour ouvrir un compte professionnel. Entrepôt : Z.A. Les Vieilles Vignes, 46500 Rignac (Lot).",
+                "Contactez LVA Distribution au 05 65 10 00 20 pour ouvrir un compte professionnel. Entrepôt : ZI Les Vieilles Vignes, 46500 Rignac (Lot).",
                 corps, r, actif="contact/", schemas=[ariane_ld(chemin), cp])
 
 
