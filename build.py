@@ -24,6 +24,7 @@ APPLI = "https://onelink.to/w3tu83"
 APPSTORE = "https://apps.apple.com/fr/app/lva-distribution/id6754167450"
 PLAYSTORE = "https://play.google.com/store/apps/details?id=fr.lva.ecommerce"
 CATALOGUE = "https://lva-catalogue.lva-distribution.workers.dev/"
+CARTE_GOOGLE = "https://www.google.com/maps/search/?api=1&query=LVA+Distribution+Rignac+46500"
 INDEXNOW = "c5386e2de3968452de42bd86428d33bb"  # clé publique IndexNow (fichier /<clé>.txt)
 HORAIRES = "du lundi au vendredi, de 8 h à 12 h et de 14 h à 17 h"
 HORAIRES_COURT = "lun.–ven. 8 h–12 h, 14 h–17 h"
@@ -186,6 +187,7 @@ ORGA = {
     "areaServed": [{"@type": "City", "name": c} for c, _ in COMMUNES] + [{"@type": "AdministrativeArea", "name": n} for n in ("Lot", "Corrèze")],
     "knowsAbout": [g[0] for g in GAMMES],
     "sameAs": [APPSTORE, PLAYSTORE],
+    "hasMap": CARTE_GOOGLE,
     "potentialAction": {"@type": "OrderAction", "target": BOUTIQUE},
 }
 if MAIL:
@@ -258,7 +260,7 @@ def pied(r):
       </div>
       <div>
         <h2>Commander</h2>
-        <ul><li><a href="{BOUTIQUE}" rel="noopener">Boutique en ligne</a></li><li><a href="{APPLI}" rel="noopener">Application mobile</a></li><li><a href="{CATALOGUE}" rel="noopener">Catalogue 2026</a></li><li><a href="{r}contact/">Devenir client</a></li></ul>
+        <ul><li><a href="{BOUTIQUE}" rel="noopener">Boutique en ligne</a></li><li><a href="{APPLI}" rel="noopener">Application mobile</a></li><li><a href="{CATALOGUE}" rel="noopener">Catalogue 2026</a></li><li><a href="{r}contact/">Devenir client</a></li><li><a href="{r}fetes/">Fêtes de fin d'année</a></li></ul>
       </div>
     </div>
     <div class="bas">
@@ -279,6 +281,7 @@ def page(chemin_fichier, titre, description, corps, r, actif=None, schemas=(), a
         image_hero = f"video/hero-cuisine.jpg?v={VERSION_VIDEO}"
         precharge = f'<link rel="preload" href="{r}assets/{image_hero}" as="image" fetchpriority="high">' + "\n"
     robots = "index, follow, max-image-preview:large" if indexer else "noindex"
+    canon = f'<link rel="canonical" href="{url}">\n' if indexer else ""
     doc = f"""<!doctype html>
 <html lang="fr">
 <head>
@@ -286,8 +289,7 @@ def page(chemin_fichier, titre, description, corps, r, actif=None, schemas=(), a
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(titre)}</title>
 <meta name="description" content="{e(description)}">
-<link rel="canonical" href="{url}">
-<meta name="robots" content="{robots}">
+{canon}<meta name="robots" content="{robots}">
 <meta name="theme-color" content="#0e0e0e">
 <meta name="geo.region" content="FR-46">
 <meta name="geo.placename" content="Rignac">
@@ -448,7 +450,7 @@ def accueil(variante="video"):
     if variante == "video":
         entree = f"""<section class="une une-video" id="accueil">
   <button class="pause-anim" type="button" aria-pressed="false" aria-label="Mettre en pause la vidéo et les animations"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
-  <div class="une-film"><video autoplay muted loop playsinline preload="auto" poster="{r}assets/video/hero-cuisine.jpg?v={VERSION_VIDEO}" aria-hidden="true"><source src="{r}assets/video/hero-cuisine-1080.mp4?v={VERSION_VIDEO}" type="video/mp4" media="(min-width: 900px)"><source src="{r}assets/video/hero-cuisine-720.mp4?v={VERSION_VIDEO}" type="video/mp4"></video></div>
+  <div class="une-film"><video muted loop playsinline preload="none" poster="{r}assets/video/hero-cuisine.jpg?v={VERSION_VIDEO}" aria-hidden="true" data-grand="{r}assets/video/hero-cuisine-1080.mp4?v={VERSION_VIDEO}" data-petit="{r}assets/video/hero-cuisine-720.mp4?v={VERSION_VIDEO}"></video></div>
 """
     else:
         entree = f"""<section class="une" id="accueil">
@@ -493,6 +495,7 @@ def accueil(variante="video"):
       <figure class="tuile"><img src="{r}assets/img/boulangerie.webp" alt="Croissants dorés sur une plaque" loading="lazy" width="540" height="465"><figcaption><b>Boulangerie</b><span>Pains, viennoiseries, prêts à garnir</span></figcaption></figure>
       <figure class="tuile"><img src="{r}assets/img/univers/canard-magret.webp" alt="Magrets de canard crus sur une planche en bois" loading="lazy" width="1200" height="800"><figcaption><b>Canard</b><span>Magrets, cuisses, confits</span></figcaption></figure>
     </div>
+    <p class="livraison"><svg class="ic"><use href="#i-toque"/></svg><span><b>Fêtes de fin d'année :</b> foie gras de canard, chapons Label Rouge, truffe, fromages et tout pour les bûches. <a href="{r}fetes/">Voir la sélection des fêtes</a></span></p>
     <div class="pied-section">
       <a class="btn btn-rouge" href="{r}produits/">Voir toutes nos gammes <svg class="ic"><use href="#i-fleche"/></svg></a>
       <a class="btn btn-ligne" href="{CATALOGUE}" rel="noopener"><svg class="ic"><use href="#i-livre"/></svg>Catalogue 2026</a>
@@ -534,8 +537,8 @@ def accueil(variante="video"):
 {appel(r)}
 """
     fichier = "index.html"
-    return page(fichier, "LVA Distribution · Grossiste alimentaire Lot et Corrèze",
-                "Grossiste alimentaire à Rignac (Lot) : plus de 4 000 références en frais, surgelé et épicerie, livrées en camion frigorifique dans le Lot et en Corrèze.",
+    return page(fichier, "Grossiste alimentaire Lot et Brive · LVA Distribution",
+                "Grossiste alimentaire à Rignac, près de Gramat (Lot) : plus de 4 000 références en frais, surgelé et épicerie, livrées dans le Lot, à Brive et en Corrèze.",
                 corps, r, schemas=[faq_ld(FAQ_ACCUEIL)], accueil=True)
 
 
@@ -563,7 +566,7 @@ def produits():
   <div class="cadre">
     <span class="surtitre">Nos gammes</span>
     <h2 class="titre">Quatorze univers, une seule commande</h2>
-    <p class="chapo">Le frais représente près de 70 % de nos ventes. Chaque gamme est présentée en détail, avec les conditionnements, dans notre <a href="{CATALOGUE}" rel="noopener">catalogue 2026 en ligne</a>.</p>
+    <p class="chapo">Le frais représente près de 70 % de nos ventes. Chaque gamme est présentée en détail, avec les conditionnements, dans notre <a href="{CATALOGUE}" rel="noopener">catalogue 2026 en ligne</a>. Pour Noël et le Nouvel An, voir notre <a href="{r}fetes/">sélection des fêtes</a>.</p>
     <div class="gammes">{''.join(cartes)}</div>
   </div>
 </section>
@@ -580,6 +583,62 @@ def produits():
     return page("produits/index.html", "Nos produits : frais, surgelé, épicerie · LVA Distribution",
                 "Viandes, canard, crèmerie, fromages, charcuterie, boulangerie, surgelés, boissons, emballages : plus de 4 000 références livrées dans le Lot et en Corrèze.",
                 corps, r, actif="produits/", schemas=[ariane_ld(chemin), catalogue])
+
+
+FAQ_FETES = [
+    ("Puis-je commander du foie gras pour les fêtes ?", "Oui : foie gras de canard cru en plusieurs qualités (extra, premier choix), frais ou surgelé, escalopes à poêler, foie gras entier mi-cuit et blocs prêts à servir. Demandez les disponibilités à votre télévendeur ou consultez la boutique en ligne."),
+    ("Quand passer mes commandes de fêtes ?", "Le plus tôt possible : en décembre, le canard et les beurres pâtissiers sont nos produits les plus demandés. Les jours de livraison autour de Noël et du Nouvel An dépendent de votre secteur : nous consulter. La boutique en ligne et l'application restent ouvertes 24h/24."),
+    ("Je ne suis pas encore client, puis-je commander pour les fêtes ?", "Oui. L'ouverture d'un compte se fait sur simple demande, au 05 65 10 00 20 ou par le formulaire de contact. Nous travaillons d'abord pour les professionnels ; les particuliers peuvent aussi commander."),
+    ("Vendez-vous le matériel pour les bûches ?", "Oui : moules à bûche et à bûchette, gouttières, semelles dorées et boîtes à bûche Mallard Ferrière. Vous avez repéré un article sur mallardferriere.com ? Donnez-nous sa référence, nous vous indiquons le prix."),
+]
+FETES = [  # (titre, image, texte, sous-familles)
+    ("Foie gras et canard", "univers/canard-magret.webp", "Foie gras de canard cru extra ou premier choix, frais ou surgelé, déveiné ou non ; escalopes de foie gras à poêler ; foie gras entier mi-cuit et blocs, nature, aux figues ou au piment d'Espelette ; ravioles au foie gras. Avec Rougié et La Quercynoise, et tout notre rayon canard : magrets, confits, cuisses.", ["Foie gras cru", "Escalopes à poêler", "Mi-cuit et blocs", "Magrets", "Confits"]),
+    ("Fromages des fêtes", "univers/fromages-tomme.webp", "Pour les plateaux et les cartes de fêtes : Rocamadour AOP, fromages à la coupe, brie aux truffes, burrata à la truffe, bûches de chèvre.", ["Rocamadour AOP", "À la coupe", "Brie aux truffes", "Burrata à la truffe"]),
+    ("Volailles de fête", None, "Chapons fermiers Label Rouge des Landes et de Gascogne, suprêmes de chapon, pintades Label Rouge entières, suprêmes et cuisses de pintade, dinde.", ["Chapons Label Rouge", "Suprêmes de chapon", "Pintades", "Dinde"]),
+    ("Truffe et charcuterie fine", None, "Jus et brisures de truffe, huiles à la truffe noire, dont celles de la maison Pebeyre à Cahors ; boudins blancs truffés, aux châtaignes ou au porto ; jambon cuit aux truffes.", ["Jus et brisures de truffe", "Huiles à la truffe", "Boudins blancs", "Jambon aux truffes"]),
+    ("Bûches et desserts", "univers/ingredients-pistoles.webp", "Pour les boulangers et les pâtissiers : beurres pâtissiers AOP et de tourage, crèmes, chocolats de couverture Callebaut, crème et purée de marrons, marrons au sirop, purées de fruits, feuilles de génoise et tartelettes à garnir, glace aux marrons Glaces de Lyon.", ["Beurres pâtissiers", "Chocolat Callebaut", "Marrons", "Purées de fruits", "Fonds à garnir"]),
+    ("Matériel et emballages", "univers/materiel-douilles.webp", "Moules à bûche et à bûchette, gouttières, semelles dorées et boîtes à bûche Mallard Ferrière ; douilles, poches et petit matériel ; emballages pour la vente à emporter Garcia de Pou.", ["Moules à bûche", "Semelles et boîtes à bûche", "Douilles et poches", "Emballages"]),
+]
+
+
+def fetes():
+    r = "../"
+    chemin = [("", "Accueil"), ("produits/", "Nos produits"), ("fetes/", "Fêtes de fin d'année")]
+    cartes = []
+    for titre, img, texte, subs in FETES:
+        vis = f'<div class="visuel"><img src="{r}assets/img/{img}" alt="{e(titre)} pour les fêtes, LVA Distribution" loading="lazy"{dimensions(img)}></div>' if img else ""
+        puces = "".join(f"<li>{e(x)}</li>" for x in subs)
+        cartes.append(f'<article class="gamme">{vis}<div class="corps"><h2>{e(titre)}</h2><p>{e(texte)}</p><ul>{puces}</ul></div></article>')
+    corps = f"""
+{tete_page(r, chemin, "Noël et Nouvel An", "Les fêtes de fin d'année des professionnels du Lot et de Brive", "Foie gras, chapons, truffe, fromages, bûches : LVA Distribution prépare les fêtes avec les restaurants, traiteurs, boucheries, boulangeries et pâtisseries du Lot, de Brive et de la Corrèze, livrés par nos propres camions frigorifiques.", "univers/canard-magret.webp")}
+<section class="section">
+  <div class="cadre">
+    <span class="surtitre">La sélection des fêtes</span>
+    <h2 class="titre">Tout pour vos menus de fêtes</h2>
+    <p class="chapo">Une sélection tirée de nos 4&nbsp;000 références. Les conditionnements et les prix s'affichent sur la boutique en ligne et dans l'application une fois votre compte ouvert ; tout est aussi dans notre <a href="{CATALOGUE}" rel="noopener">catalogue 2026</a>.</p>
+    <div class="gammes">{''.join(cartes)}</div>
+  </div>
+</section>
+<section class="section section-fonce">
+  <div class="cadre etroit prose">
+    <h2 class="titre">Commandez tôt</h2>
+    <p>En décembre, le canard et les beurres pâtissiers sont nos produits les plus demandés. Passez vos commandes de fêtes à l'avance, auprès de votre télévendeur au <a href="tel:{TEL_INT}">{TEL}</a> ({HORAIRES}), ou à toute heure sur la <a href="{BOUTIQUE}" rel="noopener">boutique en ligne</a> et l'application.</p>
+    <p>Les jours de livraison autour de Noël et du Nouvel An dépendent de votre secteur : nous consulter. Voir aussi <a href="{r}livraison/">les secteurs livrés</a>.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="cadre etroit">
+    <span class="surtitre">Questions fréquentes</span>
+    <h2 class="titre">Les fêtes en questions</h2>
+    {faq_html(FAQ_FETES)}
+  </div>
+</section>
+{appel(r, "Pas encore client ?", "Ouvrez votre compte avant les fêtes : un commercial vous rappelle, vous présente nos tarifs et organise votre première livraison.")}
+"""
+    catalogue = {"@type": "OfferCatalog", "name": "Sélection des fêtes LVA Distribution", "itemListElement": [{"@type": "OfferCatalog", "name": t, "description": tx} for t, _, tx, _ in FETES]}
+    return page("fetes/index.html", "Foie gras et produits de fêtes pour pros · LVA Distribution",
+                "Foie gras de canard, chapons Label Rouge, truffe, fromages, bûches : les produits de fêtes des restaurants, traiteurs et pâtissiers du Lot et de Brive.",
+                corps, r, actif="produits/", schemas=[ariane_ld(chemin), faq_ld(FAQ_FETES), catalogue])
 
 
 def livraison():
@@ -802,7 +861,7 @@ def annexes(urls):
     with open(os.path.join(SORTIE, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u in urls:
-            prio = "1.0" if u == DOMAINE + "/" else "0.8"
+            prio = "1.0" if u == DOMAINE + "/" else ("0.3" if u.endswith("/mentions-legales/") else "0.8")
             f.write(f"  <url><loc>{u}</loc><lastmod>{AUJ}</lastmod><priority>{prio}</priority></url>\n")
         f.write("</urlset>\n")
     faq = "\n".join(f"- **{q}** {rep}" for q, rep in FAQ_ACCUEIL + FAQ_LIVRAISON + FAQ_COMMANDE)
@@ -843,6 +902,7 @@ Par téléphone (télévente), sur la boutique en ligne 24h/24, ou sur l'applica
 - [Commander]({DOMAINE}/commander/)
 - [Qui sommes-nous]({DOMAINE}/qui-sommes-nous/)
 - [Contact]({DOMAINE}/contact/)
+- [Fêtes de fin d'année]({DOMAINE}/fetes/)
 """)
     open(os.path.join(SORTIE, ".nojekyll"), "w").close()
     # domaine du site (GitHub Pages)
@@ -881,7 +941,7 @@ if __name__ == "__main__":
             shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
     os.makedirs(SORTIE, exist_ok=True)
     ressources()
-    urls = [accueil(), produits(), livraison(), commander(), qui(), contact(), mentions()]
+    urls = [accueil(), produits(), fetes(), livraison(), commander(), qui(), contact(), mentions()]
     redirection_video()  # ancienne adresse /video/ renvoyée vers l'accueil
     page_stats()
     page_404()
