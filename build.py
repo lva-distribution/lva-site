@@ -24,7 +24,7 @@ APPLI = "https://onelink.to/w3tu83"
 APPSTORE = "https://apps.apple.com/fr/app/lva-distribution/id6754167450"
 PLAYSTORE = "https://play.google.com/store/apps/details?id=fr.lva.ecommerce"
 CATALOGUE = "https://lva-catalogue.lva-distribution.workers.dev/"
-CARTE_GOOGLE = "https://www.google.com/maps/search/?api=1&query=LVA+Distribution+Rignac+46500"
+CARTE_GOOGLE = "https://www.google.com/maps?cid=4040906332131049495"  # fiche Google publique de LVA, relevée le 30/11/2026
 INDEXNOW = "c5386e2de3968452de42bd86428d33bb"  # clé publique IndexNow (fichier /<clé>.txt)
 HORAIRES = "du lundi au vendredi, de 8 h à 12 h et de 14 h à 17 h"
 HORAIRES_COURT = "lun.–ven. 8 h–12 h, 14 h–17 h"
@@ -186,7 +186,7 @@ ORGA = {
     "geo": {"@type": "GeoCoordinates", "latitude": 44.808, "longitude": 1.693},
     "areaServed": [{"@type": "City", "name": c} for c, _ in COMMUNES] + [{"@type": "AdministrativeArea", "name": n} for n in ("Lot", "Corrèze")],
     "knowsAbout": [g[0] for g in GAMMES],
-    "sameAs": [APPSTORE, PLAYSTORE],
+    "sameAs": [APPSTORE, PLAYSTORE, CARTE_GOOGLE],
     "hasMap": CARTE_GOOGLE,
     "potentialAction": {"@type": "OrderAction", "target": BOUTIQUE},
 }
@@ -782,7 +782,7 @@ def contact():
       <ul class="coord">
         <li><svg class="ic"><use href="#i-tel"/></svg><div><small>Téléphone · prise de commande {HORAIRES_COURT}</small><a href="tel:{TEL_INT}">{TEL}</a></div></li>
         {ligne_mail}
-        <li><svg class="ic"><use href="#i-lieu"/></svg><div><small>Entrepôt</small><address><a href="https://www.google.com/maps/search/?api=1&amp;query=LVA+Distribution+Rignac+46500" rel="noopener">{ADRESSE[0]}<br>{ADRESSE[1]} {ADRESSE[2]}</a></address></div></li>
+        <li><svg class="ic"><use href="#i-lieu"/></svg><div><small>Entrepôt</small><address><a href="{CARTE_GOOGLE}" rel="noopener">{ADRESSE[0]}<br>{ADRESSE[1]} {ADRESSE[2]}</a></address></div></li>
         <li><svg class="ic"><use href="#i-panier"/></svg><div><small>Déjà client</small><a href="{BOUTIQUE}" rel="noopener">Boutique en ligne</a></div></li>
       </ul>
     </div>
