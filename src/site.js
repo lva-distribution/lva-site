@@ -16,22 +16,32 @@
     a.addEventListener('click', function () { if (entete.classList.contains('ouvert')) burger.click(); });
   });
 
-  // Vidéo d'accueil : arrêtée si l'utilisateur préfère moins d'animations ; relancée si le navigateur l'a bloquée
+  // Vidéo d'accueil : l'image s'affiche d'abord ; la vidéo ne se télécharge qu'une fois la page chargée
+  // (rien en mode économie de données ni si l'utilisateur préfère moins d'animations) ; relancée si le navigateur l'a bloquée
   var film = document.querySelector('.une-film video');
-  if (film) {
-    if (calme) { film.removeAttribute('autoplay'); film.pause(); }
-    else {
-      // relance si le téléphone a bloqué la lecture (mode économie d'énergie…) : au premier toucher, ou au retour sur l'onglet
-      var relancer = function () {
-        if (film.paused && !doc.classList.contains('anim-arretees')) { var j = film.play(); if (j && j.catch) j.catch(function () {}); }
-      };
-      var essai = film.play();
-      if (essai && essai.catch) essai.catch(function () {
-        ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, relancer, { once: true, passive: true }); });
-      });
-      film.addEventListener('canplay', relancer, { once: true });
-      document.addEventListener('visibilitychange', function () { if (!document.hidden) relancer(); });
-    }
+  var economie = navigator.connection && navigator.connection.saveData;
+  if (film && !calme && !economie) {
+    var demarrer = function () {
+      film.src = window.matchMedia('(min-width: 900px)').matches ? film.dataset.grand : film.dataset.petit;
+      film.preload = 'auto';
+      film.autoplay = true;
+      lancer();
+    };
+    if (document.readyState === 'complete') setTimeout(demarrer, 300);
+    else window.addEventListener('load', function () { setTimeout(demarrer, 300); }, { once: true });
+  }
+  function lancer() {
+    // relance si le téléphone a bloqué la lecture (mode économie d'énergie…) : au premier toucher, ou au retour sur l'onglet
+    var relancer = function () {
+      if (film.paused && !doc.classList.contains('anim-arretees')) { var j = film.play(); if (j && j.catch) j.catch(function () {}); }
+    };
+    if (doc.classList.contains('anim-arretees')) { film.autoplay = false; return; }
+    var essai = film.play();
+    if (essai && essai.catch) essai.catch(function () {
+      ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, relancer, { once: true, passive: true }); });
+    });
+    film.addEventListener('canplay', relancer, { once: true });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) relancer(); });
   }
 
   // Barre de lecture et parallaxe
@@ -161,7 +171,13 @@
       pause.setAttribute('aria-pressed', arret);
       pause.setAttribute('aria-label', arret ? 'Relancer la vidéo et les animations' : 'Mettre en pause la vidéo et les animations');
       pause.querySelector('svg').innerHTML = arret ? '<path d="M7 4l13 8-13 8z"/>' : '<path d="M9 5v14M15 5v14"/>';
-      if (film) { if (arret) film.pause(); else { var j = film.play(); if (j && j.catch) j.catch(function () {}); } }
+      if (film) {
+        if (arret) film.pause();
+        else {
+          if (!film.getAttribute('src')) film.src = window.matchMedia('(min-width: 900px)').matches ? film.dataset.grand : film.dataset.petit;
+          var j = film.play(); if (j && j.catch) j.catch(function () {});
+        }
+      }
     };
     if (calme) poser(true);
     pause.addEventListener('click', function () { poser(!doc.classList.contains('anim-arretees')); });
